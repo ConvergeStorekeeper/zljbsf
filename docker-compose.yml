@@ -1,0 +1,30 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+services:
+  # OpenCode Trading Agent
+  trading-agent:
+    build: .
+    container_name: priced-in-opencode
+    env_file:
+      - .env
+    volumes:
+      - ./results:/app/results
+      - ./logs:/app/logs
+    command: npm run start:continuous
+    restart: unless-stopped
+
+  # Single session runner (for testing)
+  trading-agent-single:
+    build: .
+    container_name: priced-in-single
+    env_file:
+      - .env
+    volumes:
+      - ./results:/app/results
+      - ./logs:/app/logs
+    command: npm start
+    profiles:
+      - single
+
+networks:
+  default:
+    name: priced-in-network

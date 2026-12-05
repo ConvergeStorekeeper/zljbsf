@@ -1,0 +1,821 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Trader — Free AI-Powered Trading Agent</title>
+  <meta name="description" content="100% free autonomous AI trading agent. Zero LLM cost. Macro confluence signals. Alpaca paper trading.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #060608;
+      --bg-card: #0d0d12;
+      --bg-card-hover: #12121a;
+      --border: #1a1a24;
+      --text: #f0f0f5;
+      --text-dim: #8888a0;
+      --accent: #6366f1;
+      --accent-glow: rgba(99,102,241,.15);
+      --green: #22c55e;
+      --green-dim: rgba(34,197,94,.1);
+      --yellow: #eab308;
+      --orange: #f97316;
+      --red: #ef4444;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    ::selection { background: var(--accent); color: white; }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Grid background ── */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 80px 80px;
+      opacity: .35;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ── Glow orbs ── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+    .orb-1 { width: 600px; height: 600px; background: rgba(99,102,241,.08); top: -200px; left: -100px; }
+    .orb-2 { width: 500px; height: 500px; background: rgba(34,197,94,.05); top: 40%; right: -150px; }
+    .orb-3 { width: 400px; height: 400px; background: rgba(99,102,241,.06); bottom: -150px; left: 30%; }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(20px);
+      background: rgba(6,6,8,.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn-nav {
+      padding: 8px 18px !important;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white !important;
+      font-weight: 600 !important;
+      transition: all .2s !important;
+    }
+    .btn-nav:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+    }
+
+    .badge-free {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 100px;
+      border: 1px solid rgba(34,197,94,.3);
+      background: var(--green-dim);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 32px;
+      animation: fadeInUp .8s ease both;
+    }
+
+    .badge-free::before {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(.8); }
+    }
+
+    h1 {
+      font-size: clamp(48px, 9vw, 96px);
+      font-weight: 900;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+      max-width: 1100px;
+      animation: fadeInUp .8s ease .1s both;
+    }
+
+    h1 .gradient {
+      background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 50%, var(--green) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--text-dim);
+      max-width: 640px;
+      margin: 24px auto 40px;
+      font-weight: 400;
+      animation: fadeInUp .8s ease .2s both;
+    }
+
+    .install-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all .3s;
+      position: relative;
+      animation: fadeInUp .8s ease .3s both;
+    }
+    .install-box:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 40px var(--accent-glow);
+    }
+    .install-box .prompt { color: var(--green); }
+    .copy-icon { opacity: .5; transition: opacity .2s; }
+    .install-box:hover .copy-icon { opacity: 1; }
+    .copied-toast {
+      position: absolute;
+      top: -36px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #000;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s, transform .3s;
+    }
+    .copied-toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+      margin-top: 64px;
+      animation: fadeInUp .8s ease .4s both;
+    }
+
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .stat-num.green { color: var(--green); }
+
+    /* ── Sections ── */
+    section {
+      padding: 100px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 17px;
+      color: var(--text-dim);
+      max-width: 580px;
+      margin-bottom: 56px;
+    }
+
+    /* ── Features grid ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      padding: 32px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: all .3s;
+    }
+    .feature-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(99,102,241,.3);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,.4), 0 0 0 1px rgba(99,102,241,.1);
+    }
+    .feature-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 20px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(99,102,241,.2);
+    }
+    .feature-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -.01em;
+    }
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.65;
+    }
+
+    /* ── Confluence visual ── */
+    .confluence-section {
+      background: linear-gradient(180deg, transparent, rgba(99,102,241,.02), transparent);
+    }
+
+    .confluence-diagram {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+      position: relative;
+    }
+
+    .confluence-col {
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      transition: all .3s;
+    }
+    .confluence-col:hover {
+      border-color: rgba(99,102,241,.3);
+      transform: translateY(-4px);
+    }
+
+    .col-header {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .col-macro .col-header { color: var(--accent); }
+    .col-news .col-header { color: var(--orange); }
+    .col-price .col-header { color: var(--green); }
+
+    .col-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      font-size: 14px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+    }
+    .col-item:first-of-type { border-top: none; padding-top: 0; }
+    .col-item::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .4;
+      flex-shrink: 0;
+    }
+
+    .decision-bar {
+      margin-top: 24px;
+      padding: 20px 28px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--green-dim), transparent);
+      border: 1px solid rgba(34,197,94,.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .decision-text {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .decision-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+    }
+
+    /* ── Terminal demo ── */
+    .terminal {
+      background: #000;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 48px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.6);
+    }
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .terminal-title {
+      margin-left: 12px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .terminal-body {
+      padding: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 2;
+    }
+    .term-green { color: var(--green); }
+    .term-dim { color: var(--text-dim); }
+    .term-accent { color: var(--accent); }
+    .term-yellow { color: var(--yellow); }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: var(--green);
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── Cost table ── */
+    .cost-table-wrap {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 48px;
+    }
+    .cost-row {
+      display: grid;
+      grid-template-columns: 1fr 120px 200px;
+      gap: 0;
+      align-items: center;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      transition: background .2s;
+    }
+    .cost-row:last-child { border-bottom: none; }
+    .cost-row:not(.header):hover { background: var(--bg-card); }
+    .cost-row.header {
+      background: var(--bg-card);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-dim);
+    }
+    .service-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+    .service-name .icon { font-size: 18px; }
+    .cost-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .cost-val.free { color: var(--green); }
+    .cost-note { font-size: 13px; color: var(--text-dim); }
+    .total-row {
+      background: var(--green-dim) !important;
+      border-top: 2px solid rgba(34,197,94,.3);
+    }
+    .total-row .service-name { font-size: 17px; font-weight: 800; color: var(--green); }
+    .total-row .cost-val { font-size: 20px; color: var(--green); }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center;
+      padding: 120px 24px;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 40px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all .3s;
+      box-shadow: 0 8px 32px var(--accent-glow);
+    }
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 48px rgba(99,102,241,.25);
+    }
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 32px;
+      margin-left: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 17px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all .3s;
+    }
+    .cta-secondary:hover {
+      border-color: var(--text-dim);
+      color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scroll animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .nav-links a:not(.btn-nav) { display: none; }
+      .hero-stats { gap: 24px; flex-wrap: wrap; }
+      .confluence-diagram { grid-template-columns: 1fr; }
+      .cost-row { grid-template-columns: 1fr 80px; }
+      .cost-row .cost-note { display: none; }
+      .cta-secondary { margin-left: 0; margin-top: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<nav>
+  <a href="#" class="nav-logo">🤖 LLM<span>Trader</span></a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#confluence">Confluence</a>
+    <a href="#pricing">Pricing</a>
+    <a href="https://github.com/Parithosh-Varma/llm_trader-opencode" target="_blank" rel="noopener">GitHub</a>
+    <a href="#get-started" class="btn-nav">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="badge-free">● 100% Free — Zero LLM Cost</div>
+  <h1>AI Trading Agent<br>That Costs <span class="gradient">$0</span> to Run</h1>
+  <p class="hero-sub">Autonomous stock trading powered by OpenCode Zen's free model. Macro confluence signals from FRED. Keyless DuckDuckGo search. All on Alpaca paper trading.</p>
+  
+  <div class="install-box" onclick="copyInstall(this)">
+    <span class="copied-toast">Copied!</span>
+    <span class="prompt">$</span>
+    <span>npm i -g llm-trader-opencode && llm-trader --continuous</span>
+    <span class="copy-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+    </span>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num green">$0</div>
+      <div class="stat-label">Monthly Cost</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">37</div>
+      <div class="stat-label">Tests Passing</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">8</div>
+      <div class="stat-label">Macro Indicators</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Confluence Signals</div>
+    </div>
+  </div>
+</header>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label reveal">Features</div>
+  <h2 class="reveal">Everything you need.<br>Nothing that costs money.</h2>
+  <p class="section-sub reveal">Built with free APIs and open-source tools. No subscriptions, no credit cards, no hidden fees.</p>
+  
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon">🆓</div>
+      <h3>Zero LLM Cost</h3>
+      <p>Powered by x-preview-f-free via OpenCode Zen. No OpenAI subscription required. No usage limits to worry about.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🔍</div>
+      <h3>Keyless Web Search</h3>
+      <p>DuckDuckGo HTML scraping for real-time news. No API key needed, no rate limits tracked.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <h3>FRED Macro Confluence</h3>
+      <p>Rates, inflation, VIX & yield curve checked before every trade decision. Free API key from fred.stlouisfed.org.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🧠</div>
+      <h3>2-of-3 Signal Rule</h3>
+      <p>Requires macro + news + price action alignment before executing. Prevents blind trades on false signals.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">💰</div>
+      <h3>Alpaca Paper Trading</h3>
+      <p>$100K virtual capital on real market data. Test strategies risk-free before going live.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🐳</div>
+      <h3>Docker Ready</h3>
+      <p>One command deployment. Auto-restart, health checks, and data persistence built in.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONFLUENCE -->
+<section id="confluence" class="confluence-section">
+  <div class="section-label reveal">Confluence System</div>
+  <h2 class="reveal">Three signals.<br>One smart decision.</h2>
+  <p class="section-sub reveal">Before any trade executes, the agent cross-references three independent signal sources. At least two must agree.</p>
+
+  <div class="confluence-diagram">
+    <div class="confluence-col col-macro reveal">
+      <div class="col-header">📊 Macro (FRED)</div>
+      <div class="col-item">Federal Funds Rate trend</div>
+      <div class="col-item">CPI / Inflation level</div>
+      <div class="col-item">Unemployment Rate</div>
+      <div class="col-item">VIX Fear Index</div>
+      <div class="col-item">Yield Curve (10Y-2Y)</div>
+    </div>
+    <div class="confluence-col col-news reveal">
+      <div class="col-header">🔍 News (DuckDuckGo)</div>
+      <div class="col-item">Real-time headlines per ticker</div>
+      <div class="col-item">Market sentiment analysis</div>
+      <div class="col-item">Breaking news detection</div>
+      <div class="col-item">Sector-specific signals</div>
+    </div>
+    <div class="confluence-col col-price reveal">
+      <div class="col-header">📈 Price (Yahoo Finance)</div>
+      <div class="col-item">Current price vs recent range</div>
+      <div class="col-item">Momentum indicators</div>
+      <div class="col-item">Volume analysis</div>
+      <div class="col-item">Support / resistance levels</div>
+    </div>
+  </div>
+
+  <div class="decision-bar reveal">
+    <div class="decision-text">At least 2 of 3 must agree → Execute trade. Fewer → Stay in cash.</div>
+    <div class="decision-badge mono">CONFLUENCE_GATE</div>
+  </div>
+</section>
+
+<!-- TERMINAL DEMO -->
+<section>
+  <div class="section-label reveal">Live Demo</div>
+  <h2 class="reveal">See it in action.</h2>
+  <p class="section-sub reveal">Real output from the agent making a trading decision using confluence signals.</p>
+
+  <div class="terminal reveal">
+    <div class="terminal-header">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <div class="terminal-title">llm-trader — session #42</div>
+    </div>
+    <div class="terminal-body">
+      <div><span class="term-dim">[09:30:00]</span> <span class="term-accent">🔑 Validating OpenCode Zen API credentials...</span></div>
+      <div><span class="term-dim">[09:30:01]</span> <span class="term-green">✅ OpenCode Zen credentials validated successfully</span></div>
+      <div><span class="term-dim">[09:30:02]</span> <span class="term-accent">🔑 Validating Alpaca Paper Trading credentials...</span></div>
+      <div><span class="term-dim">[09:30:02]</span> <span class="term-green">✅ Alpaca account ACTIVE — buying power: $98,420.00</span></div>
+      <div><span class="term-dim">[09:30:03]</span> <span class="term-accent">📊 Fetching FRED macro indicators...</span></div>
+      <div><span class="term-dim">[09:30:04]</span> <span class="term-green">✅ FEDFUNDS: 3.63% — falling</span> <span class="term-green">(bullish)</span></div>
+      <div><span class="term-dim">[09:30:04]</span> <span class="term-green">✅ VIXCLS: 16.01 — falling</span> <span class="term-green">(bullish)</span></div>
+      <div><span class="term-dim">[09:30:05]</span> <span class="term-green">✅ T10Y2Y: +0.50 — positive curve</span> <span class="term-green">(bullish)</span></div>
+      <div><span class="term-dim">[09:30:06]</span> <span class="term-accent">🔍 Searching news for NVDA...</span></div>
+      <div><span class="term-dim">[09:30:07]</span> <span class="term-green">✅ Found 5 results — sentiment bullish</span></div>
+      <div><span class="term-dim">[09:30:08]</span> <span class="term-accent">📈 Price action check: NVDA at $142.30...</span></div>
+      <div><span class="term-dim">[09:30:09]</span> <span class="term-yellow">🧠 Confluence: 3 of 3 signals agree → BULLISH</span></div>
+      <div><span class="term-dim">[09:30:10]</span> <span class="term-green">💰 Executing BUY: 50 shares NVDA @ $142.30 = $7,115.00</span></div>
+      <div><span class="term-dim">[09:30:11]</span> <span class="term-green">✅ Order filled — Order ID: 884729103</span></div>
+      <div>&nbsp;</div>
+      <div><span class="term-dim">[09:30:12]</span> <span class="term-green">Session complete. Portfolio: $101,247.83 (+1.25%)</span> <span class="cursor"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label reveal">Pricing</div>
+  <h2 class="reveal">It costs nothing.<br>Seriously.</h2>
+  <p class="section-sub reveal">Every service this agent uses is free. Here's the full breakdown.</p>
+
+  <div class="cost-table-wrap reveal">
+    <div class="cost-row header">
+      <div>Service</div>
+      <div>Cost</div>
+      <div>Notes</div>
+    </div>
+    <div class="cost-row">
+      <div class="service-name"><span class="icon">🤖</span> OpenCode Zen LLM</div>
+      <div class="cost-val free">$0/mo</div>
+      <div class="cost-note">x-preview-f-free model</div>
+    </div>
+    <div class="cost-row">
+      <div class="service-name"><span class="icon">💰</span> Alpaca Paper Trading</div>
+      <div class="cost-val free">$0/mo</div>
+      <div class="cost-note">Free virtual $100K account</div>
+    </div>
+    <div class="cost-row">
+      <div class="service-name"><span class="icon">📊</span> FRED Economic Data</div>
+      <div class="cost-val free">$0/mo</div>
+      <div class="cost-note">Free API key available</div>
+    </div>
+    <div class="cost-row">
+      <div class="service-name"><span class="icon">🔍</span> DuckDuckGo Search</div>
+      <div class="cost-val free">$0/mo</div>
+      <div class="cost-note">No API key required</div>
+    </div>
+    <div class="cost-row">
+      <div class="service-name"><span class="icon">📈</span> Yahoo Finance Data</div>
+      <div class="cost-val free">$0/mo</div>
+      <div class="cost-note">Unrestricted access</div>
+    </div>
+    <div class="cost-row total-row">
+      <div class="service-name"><span class="icon">🎉</span> Total Monthly Cost</div>
+      <div class="cost-val">$0</div>
+      <div class="cost-note">Forever</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="get-started" class="cta-section">
+  <div class="section-label reveal">Get Started</div>
+  <h2 class="reveal">Ready to let AI trade<br>while you sleep?</h2>
+  <p class="section-sub reveal" style="margin-left:auto;margin-right:auto;">One command. Three free API keys. That's all it takes.</p>
+  <div class="reveal">
+    <a href="https://github.com/Parithosh-Varma/llm_trader-opencode" target="_blank" rel="noopener" class="cta-btn">
+      ⭐ Star on GitHub
+    </a>
+    <a href="#" onclick="copyInstall(document.querySelector('.install-box'));return false;" class="cta-secondary">
+      Copy install command
+    </a>
+  </div>
+</section>
+
+<footer>
+  Built with 🤍 by <strong>Parithosh Varma</strong> · Not financial advice · Paper trading only
+</footer>
+
+<script>
+function copyInstall(el) {
+  navigator.clipboard.writeText('npm i -g llm-trader-opencode && llm-trader --continuous');
+  const toast = el.querySelector('.copied-toast');
+  if (toast) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2000); }
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+}, { threshold: .1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
